@@ -1,0 +1,1 @@
+{"root":["./index.ts","./routes/adminlogin.ts","./routes/adminpratos.ts","./routes/admins.ts","./routes/avaliacoes.ts","./routes/clientes.ts","./routes/dashboard.ts","./routes/fotos.ts","./routes/login.ts","./routes/pratos.ts","./routes/recuperasenha.ts","./routes/redefinirsenha.ts","./routes/middlewares/verificatokenadmin.ts","./scripts/criaradmininicial.ts"],"version":"5.8.3"}

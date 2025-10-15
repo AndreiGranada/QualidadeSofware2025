@@ -1,0 +1,110 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Prato {
+  id             Int         @id @default(autoincrement())
+  nome           String      @db.VarChar(50)
+  tipo           Tipo        @default(CARNE)
+  num_pessoas    Int         @db.SmallInt
+  preco          Decimal     @db.Decimal(10, 2)
+  acompanhamento String?     @db.VarChar(100)
+  foto           String      @db.VarChar(500)
+  descricao      String?     @db.VarChar(255)
+  destaque       Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt()
+  fotos          Foto[]
+  avaliacao      Avaliacao[]
+
+  @@map("pratos")
+}
+
+enum Tipo {
+  MASSAS
+  FRUTOS_DO_MAR
+  CARNE
+  VEGETARIANO
+  VEGANO
+  SALADA
+  DOCE
+  BEBIDAS
+}
+
+enum NivelAdmin {
+  OPERADOR
+  MODERADOR
+  ADMINISTRADOR
+  SUPER_ADMIN
+}
+
+model Cliente {
+  id        String             @id @default(uuid()) @db.VarChar(36)
+  nome      String             @db.VarChar(50)
+  email     String             @unique @db.VarChar(40)
+  senha     String             @db.VarChar(60)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  avaliacao Avaliacao[]
+  token     TokenRecuperacao[]
+
+  @@map("clientes")
+}
+
+model TokenRecuperacao {
+  id        Int      @id @default(autoincrement())
+  token     String   @db.VarChar(64)
+  expiracao DateTime
+  cliente   Cliente  @relation(fields: [clienteId], references: [id])
+  clienteId String   @db.VarChar(36)
+
+  @@map("tokensrecuperacao")
+}
+
+model Foto {
+  id        Int    @id @default(autoincrement())
+  descricao String @db.VarChar(40)
+  url       String
+  prato     Prato  @relation(fields: [pratoId], references: [id])
+  pratoId   Int
+
+  @@map("fotos")
+}
+
+model Avaliacao {
+  id         Int      @id @default(autoincrement())
+  cliente    Cliente  @relation(fields: [clienteId], references: [id])
+  clienteId  String   @db.VarChar(36)
+  prato      Prato    @relation(fields: [pratoId], references: [id])
+  pratoId    Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  comentario String   @db.VarChar(255)
+  resposta   String?  @db.VarChar(255)
+
+  @@map("avaliacoes")
+}
+
+model Admin {
+  id        String     @id @default(uuid()) @db.VarChar(36)
+  nome      String     @db.VarChar(60)
+  email     String     @unique @db.VarChar(40)
+  senha     String     @db.VarChar(60)
+  nivel     NivelAdmin @default(MODERADOR)
+  ativo     Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@map("admins")
+}
